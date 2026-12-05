@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | RMS{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="javascript:if(document.referrer){history.back();}else{window.location.href='{{ url_for('auth.login') }}';}" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+</div>
+<div class="card border-0 shadow-sm p-4">
+  <h1 class="h3 fw-bold mb-3">Privacy Policy</h1>
+  <p class="text-muted small">Effective Date: December 2026</p>
+  <h2 class="h5 fw-bold mt-3">1. Information We Collect</h2>
+  <p>Guests scanning table QR codes order anonymously without creating accounts or sharing personal profiles. Staff accounts store only work name, email, role, and salted cryptographic PIN hashes.</p>
+  <h2 class="h5 fw-bold mt-3">2. Cookies & Local Storage</h2>
+  <p>We use strictly necessary session cookies for CSRF protection, language preference (EN/বাংলা), and active table carts. Optional analytics scripts run only after explicit cookie banner consent.</p>
+  <h2 class="h5 fw-bold mt-3">3. Financial & Audit Records</h2>
+  <p>Order totals, GST splits, and UPI UTR references are stored securely in PostgreSQL over TLS for restaurant accounting and tax compliance.</p>
+</div>
+{% endblock %}

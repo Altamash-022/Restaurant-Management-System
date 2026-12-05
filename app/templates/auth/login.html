@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t.login_title }} | RMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold text-center mb-4">{{ t.login_title }}</h1>
+        <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">{{ t.email_label }}</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="staff@restaurant.in" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="pin" class="form-label fw-semibold">{{ t.pin_label }}</label>
+            <input type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" class="form-control text-center fs-4" id="pin" name="pin" placeholder="••••••" required>
+          </div>
+          <button type="submit" class="btn btn-rms w-100 mt-2">{{ t.login_btn }}</button>
+        </form>
+        <div class="text-center mt-3">
+          <a href="{{ url_for('auth.forgot_pin') }}" class="text-decoration-none small fw-semibold text-danger">{{ t.forgot_pin }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

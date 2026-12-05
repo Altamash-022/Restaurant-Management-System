@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ table.name }} Order | RMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold">{{ table.name }} ({{ table.status }})</h1>
+  <a href="{{ url_for('waiter.dashboard') }}" class="btn btn-outline-secondary">Floor Map</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Quick Add Dish</h2>
+      <form method="POST" action="{{ url_for('waiter.add_item', table_id=table.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <select name="menu_item_id" class="form-select" required>
+            {% for cat in categories %}
+              <optgroup label="{{ cat.name_en }}">
+                {% for item in cat.items if item.active and item.available %}
+                  <option value="{{ item.id }}">{{ item.name_en }} — ₹{{ "%.2f"|format(item.price_paise / 100) }}</option>
+                {% endfor %}
+              </optgroup>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-4"><input type="number" name="quantity" value="1" min="1" class="form-control"></div>
+          <div class="col-8"><input type="text" name="notes" class="form-control" placeholder="Kitchen note (optional)"></div>
+        </div>
+        <button type="submit" class="btn btn-rms w-100">Add to Order</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Current Order {% if order %}({{ order.order_number }}){% endif %}</h2>
+      {% if order %}
+        <ul class="list-group list-group-flush mb-3">
+          {% for i in order.items if i.status != 'voided' %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <div>
+              <strong>{{ i.quantity }}x {{ i.item_name_en }}</strong>
+              <span class="badge bg-secondary ms-1">{{ i.status }}</span>
+              <br><small>₹{{ "%.2f"|format((i.unit_price_paise * i.quantity) / 100) }}</small>
+            </div>
+            <div class="d-flex gap-1">
+              {% if i.status == 'ready' %}
+                <form method="POST" action="{{ url_for('waiter.mark_served', item_id=i.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-success">Serve</button>
+                </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('waiter.void_item', item_id=i.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Void</button>
+              </form>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="fw-bold fs-5 mb-3">Total (incl. GST): ₹{{ "%.2f"|format(order.total_paise / 100) }}</div>
+        <div class="d-flex flex-wrap gap-2">
+          <form method="POST" action="{{ url_for('waiter.send_kot', order_id=order.id) }}" class="flex-grow-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-rms w-100">Send KOT to Kitchen</button>
+          </form>
+          <form method="POST" action="{{ url_for('waiter.request_bill', order_id=order.id) }}" class="flex-grow-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-dark w-100">Send to Cashier Bill</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="text-muted">No active order on this table yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

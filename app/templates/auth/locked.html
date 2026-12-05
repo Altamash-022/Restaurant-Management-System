@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t.locked_title }} | RMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-12 col-md-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-body p-4 text-center">
+        <h1 class="h4 text-danger fw-bold mb-3">{{ t.locked_title }}</h1>
+        <p class="mb-3">{{ t.locked_msg }}</p>
+        <div class="display-6 fw-bold text-dark my-3" id="countdown">{{ remaining_sec }}s</div>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary mt-2">{{ t.back_to_login }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  let sec = {{ remaining_sec }};
+  const el = document.getElementById('countdown');
+  const timer = setInterval(() => {
+    sec--;
+    if (sec <= 0) { clearInterval(timer); el.textContent = "0s - Ready"; }
+    else { const m = Math.floor(sec / 60); const s = sec % 60; el.textContent = m + "m " + (s < 10 ? "0" : "") + s + "s"; }
+  }, 1000);
+</script>
+{% endblock %}

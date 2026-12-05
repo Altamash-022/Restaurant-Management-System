@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard | RMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <h1 class="h3 fw-bold mb-0">Manager Operations & Staff</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('menu.index') }}" class="btn btn-outline-dark">Menu & Variants</a>
+    <a href="{{ url_for('tables.index') }}" class="btn btn-outline-dark">Tables & QR</a>
+    <a href="{{ url_for('manager.audit_logs') }}" class="btn btn-outline-secondary">Audit Log</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Active Orders</div><div class="h3 fw-bold mb-0">{{ active_orders }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Free Tables</div><div class="h3 fw-bold mb-0">{{ free_tables }}</div></div></div>
+  <div class="col-12 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Staff</div><div class="h3 fw-bold mb-0">{{ staff_list|length }}</div></div></div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3">Onboard New Staff Member (M01)</h2>
+  <form method="POST" action="{{ url_for('manager.create_staff') }}" class="row g-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-12 col-md-4"><input type="text" name="full_name" class="form-control" placeholder="Full Name" required></div>
+    <div class="col-12 col-md-4"><input type="email" name="email" class="form-control" placeholder="Email Address" required></div>
+    <div class="col-6 col-md-2">
+      <select name="role" class="form-select">
+        <option value="waiter">Waiter</option>
+        <option value="kitchen">Kitchen</option>
+        <option value="cashier">Cashier</option>
+        <option value="cleaner">Cleaner</option>
+        <option value="manager">Manager</option>
+        {% if current_user.role == 'admin' %}<option value="admin">Admin</option>{% endif %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2"><button type="submit" class="btn btn-rms w-100">Add Staff</button></div>
+  </form>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in staff_list %}
+        <tr>
+          <td class="fw-semibold">{{ s.full_name }}</td>
+          <td>{{ s.email }}</td>
+          <td><span class="badge bg-secondary text-uppercase">{{ s.role }}</span></td>
+          <td>
+            {% if s.active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-danger">Dismissed</span>{% endif %}
+          </td>
+          <td class="d-flex flex-wrap gap-1">
+            <form method="POST" action="{{ url_for('manager.reset_staff_pin', staff_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-primary">Reset PIN</button>
+            </form>
+            {% if s.id != current_user.id %}
+            <form method="POST" action="{{ url_for('manager.toggle_staff', staff_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm {{ 'btn-outline-warning' if s.active else 'btn-outline-success' }}">
+                {{ 'Dismiss' if s.active else 'Re-activate' }}
+              </button>
+            </form>
+            {% if not s.active %}
+            <form method="POST" action="{{ url_for('manager.delete_staff', staff_id=s.id) }}" onsubmit="return confirm('Permanently delete {{ s.full_name }}? Their data will be erased and they will need to be re-added to rejoin.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+            {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

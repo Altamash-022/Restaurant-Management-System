@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Cleaner Hygiene & Table Turnover | RMS{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Hygiene & Table Turnover (L01–L02) &mdash; {{ today }}</h1>
+
+<div class="row g-4">
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Tables Awaiting Sanitization</h2>
+      {% for tbl in dirty_tables %}
+      <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+        <strong>{{ tbl.name }} ({{ tbl.seats }} Seats)</strong>
+        <form method="POST" action="{{ url_for('cleaner.mark_table_clean', table_id=tbl.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success btn-sm">Mark Sanitized & Free</button>
+        </form>
+      </div>
+      {% else %}
+        <p class="text-muted mb-0">All tables are sanitized and ready.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Daily Hygiene Checklist</h2>
+      {% if current_user.role in ('manager', 'admin') %}
+      <form method="POST" action="{{ url_for('cleaner.create_task') }}" class="input-group mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="title" class="form-control" placeholder="Add daily hygiene task..." required>
+        <button type="submit" class="btn btn-rms">Add</button>
+      </form>
+      {% endif %}
+      <ul class="list-group list-group-flush">
+        {% for task in tasks %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span>{{ task.title }}</span>
+          {% if task.id in done_today %}
+            <span class="badge bg-success">Done Today</span>
+          {% else %}
+            <form method="POST" action="{{ url_for('cleaner.complete_task', task_id=task.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-primary">Complete</button>
+            </form>
+          {% endif %}
+        </li>
+        {% else %}
+          <li class="list-group-item px-0 text-muted">No daily tasks configured yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

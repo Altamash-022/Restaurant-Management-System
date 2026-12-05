@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Kitchen Display System (KDS) | RMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Live Kitchen Queue (K01–K02)</h1>
+  <span class="badge bg-dark">Auto-refreshes every 5s</span>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white fw-bold">1. New KOTs ({{ new_items|length }})</div>
+      <div class="card-body">
+        {% for i in new_items %}
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="fw-bold">Table #{{ i.order.table_id }} &bull; {{ i.quantity }}x {{ i.item_name_en }}</div>
+          {% if i.notes %}<div class="text-danger small fw-semibold">Note: {{ i.notes }}</div>{% endif %}
+          <form method="POST" action="{{ url_for('kitchen.advance_item', item_id=i.id) }}" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-warning w-100 fw-bold">Start Cooking</button>
+          </form>
+        </div>
+        {% else %}<p class="text-muted small mb-0">No new tickets.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card border-warning shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">2. Preparing ({{ prep_items|length }})</div>
+      <div class="card-body">
+        {% for i in prep_items %}
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="fw-bold">Table #{{ i.order.table_id }} &bull; {{ i.quantity }}x {{ i.item_name_en }}</div>
+          {% if i.notes %}<div class="text-danger small">Note: {{ i.notes }}</div>{% endif %}
+          <form method="POST" action="{{ url_for('kitchen.advance_item', item_id=i.id) }}" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success w-100 fw-bold">Mark Ready</button>
+          </form>
+        </div>
+        {% else %}<p class="text-muted small mb-0">Nothing on stove.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card border-success shadow-sm">
+      <div class="card-header bg-success text-white fw-bold">3. Ready for Pickup ({{ ready_items|length }})</div>
+      <div class="card-body">
+        {% for i in ready_items %}
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="fw-bold text-success">Table #{{ i.order.table_id }} &bull; {{ i.quantity }}x {{ i.item_name_en }}</div>
+          <small class="text-muted">Waiting for Waiter pickup</small>
+        </div>
+        {% else %}<p class="text-muted small mb-0">Pass window clear.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>setTimeout(() => location.reload(), 5000);</script>
+{% endblock %}

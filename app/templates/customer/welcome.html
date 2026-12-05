@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Welcome — {{ table.name }} | {{ restaurant_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-12 col-md-6 text-center">
+    <div class="card border-0 shadow-sm p-4">
+      <span class="badge bg-danger mx-auto mb-2 px-3 py-2">{{ table.name }}</span>
+      <h1 class="h3 fw-bold mb-2">{{ restaurant_name }}</h1>
+      <p class="text-muted mb-4">Scan, order at your own pace, and track your food live—no app download required.</p>
+      <div class="d-grid gap-3">
+        <a href="{{ url_for('customer.menu', token=table.qr_token) }}" class="btn btn-rms btn-lg">Browse Digital Menu</a>
+        {% if active_order %}
+          <a href="{{ url_for('customer.status', token=table.qr_token) }}" class="btn btn-outline-dark">Track Active Order ({{ active_order.order_number }})</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

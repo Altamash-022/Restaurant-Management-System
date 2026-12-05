@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Digital Menu — {{ table.name }}{% endblock %}
+{% block extra_head %}
+<style>
+  .menu-sticky-bar {
+    position: sticky;
+    top: 60px;
+    z-index: 1010;
+    background-color: var(--rms-bg);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    margin-top: -0.75rem;
+    border-bottom: 1px solid #E2E8F0;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="menu-sticky-bar d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h5 fw-bold mb-0">{{ table.name }} &mdash; Digital Menu</h1>
+    <small class="text-muted">Tap Add to build your table order</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('customer.status', token=table.qr_token) }}" class="btn btn-sm btn-outline-secondary">Status</a>
+    <a href="{{ url_for('customer.cart', token=table.qr_token) }}" class="btn btn-sm btn-rms">Cart ({{ cart_count }})</a>
+  </div>
+</div>
+
+{% for cat in categories %}
+<div class="mb-4">
+  <h2 class="h5 fw-bold text-danger border-bottom pb-2 mb-3">{{ cat.name_bn if lang == 'bn' else cat.name_en }}</h2>
+  <div class="row g-3">
+    {% for item in cat.items if item.active %}
+    <div class="col-12 col-md-6">
+      <div class="card border-0 shadow-sm h-100 p-3">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <h3 class="h6 fw-bold mb-0">{{ item.name_bn if lang == 'bn' else item.name_en }}</h3>
+          <span class="fw-bold text-dark">₹{{ "%.2f"|format(item.price_paise / 100) }}</span>
+        </div>
+        {% set desc = item.description_bn if lang == 'bn' else item.description_en %}
+        {% if desc %}<p class="small text-muted mb-2">{{ desc }}</p>{% endif %}
+
+        {% if item.available %}
+        <form method="POST" action="{{ url_for('customer.add_to_cart', token=table.qr_token) }}" class="mt-auto pt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="menu_item_id" value="{{ item.id }}">
+
+          {% if item.variants %}
+          <select name="variant_id" class="form-select form-select-sm mb-2">
+            {% for v in item.variants %}
+              <option value="{{ v.id }}">{{ v.name_bn if lang == 'bn' else v.name_en }} (+₹{{ "%.2f"|format(v.price_delta_paise / 100) }})</option>
+            {% endfor %}
+          </select>
+          {% endif %}
+
+          {% if item.addons %}
+          <div class="mb-2">
+            {% for a in item.addons %}
+              <div class="form-check form-check-inline small">
+                <input class="form-check-input" type="checkbox" name="addon_ids" value="{{ a.id }}" id="ad_{{ a.id }}">
+                <label class="form-check-label" for="ad_{{ a.id }}">{{ a.name_bn if lang == 'bn' else a.name_en }} (+₹{{ "%.0f"|format(a.price_paise / 100) }})</label>
+              </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="row g-2">
+            <div class="col-4">
+              <input type="number" name="quantity" value="1" min="1" max="20" class="form-control form-control-sm" aria-label="Quantity">
+            </div>
+            <div class="col-5">
+              <input type="text" name="notes" class="form-control form-control-sm" placeholder="Note (opt)">
+            </div>
+            <div class="col-3">
+              <button type="submit" class="btn btn-sm btn-rms w-100">Add</button>
+            </div>
+          </div>
+        </form>
+        {% else %}
+          <div class="mt-auto pt-2"><span class="badge bg-secondary">Sold Out</span></div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+  <div class="alert alert-info">Menu items are being updated. Please check back shortly.</div>
+{% endfor %}
+{% endblock %}

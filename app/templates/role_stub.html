@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ role_title }} Dashboard | RMS{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h1 class="h3 fw-bold">{{ role_title }} {{ t.dashboard }}</h1>
+    <p class="mb-0">{{ t.welcome }}, <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }}).</p>
+  </div>
+</div>
+{% endblock %}

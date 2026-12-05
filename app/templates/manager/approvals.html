@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Manager Approvals Queue | RMS{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Manager Approvals (M08–M09)</h1>
+<div class="row g-4">
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Pending Item Void Requests</h2>
+      {% for v in voids %}
+      <div class="border rounded p-2 mb-2">
+        <div class="fw-bold">Order Item #{{ v.order_item_id }} &mdash; {{ v.reason }}</div>
+        <div class="d-flex gap-2 mt-2">
+          <form method="POST" action="{{ url_for('reports.decide_void', req_id=v.id, decision='approve') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Approve Void</button></form>
+          <form method="POST" action="{{ url_for('reports.decide_void', req_id=v.id, decision='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+        </div>
+      </div>
+      {% else %}<p class="text-muted mb-0">No pending void requests.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h2 class="h5 fw-bold mb-3">Pending >10% Discount Requests</h2>
+      {% for d in discounts %}
+      <div class="border rounded p-2 mb-2">
+        <div class="fw-bold">Order #{{ d.order_id }} &mdash; {{ d.percent }}% ({{ d.reason }})</div>
+        <div class="d-flex gap-2 mt-2">
+          <form method="POST" action="{{ url_for('reports.decide_discount', req_id=d.id, decision='approve') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Approve Discount</button></form>
+          <form method="POST" action="{{ url_for('reports.decide_discount', req_id=d.id, decision='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+        </div>
+      </div>
+      {% else %}<p class="text-muted mb-0">No pending discount requests.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Terms & Conditions | RMS{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="javascript:if(document.referrer){history.back();}else{window.location.href='{{ url_for('auth.login') }}';}" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+</div>
+<div class="card border-0 shadow-sm p-4">
+  <h1 class="h3 fw-bold mb-3">Terms & Conditions</h1>
+  <p class="text-muted small">Effective Date: December 2026</p>
+  <h2 class="h5 fw-bold mt-3">1. Table QR Ordering</h2>
+  <p>Orders submitted via table QR codes are confirmed by floor staff before kitchen preparation begins. All prices are displayed in Indian Rupees (INR ₹) with applicable GST and service charges shown transparently before checkout.</p>
+  <h2 class="h5 fw-bold mt-3">2. Staff Access & Security</h2>
+  <p>Staff credentials and 6-digit security PINs are strictly personal. Accounts automatically lock for 10 minutes after 5 consecutive invalid PIN attempts, and all sensitive actions are recorded in the immutable audit log.</p>
+</div>
+{% endblock %}

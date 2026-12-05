@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error | RMS{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-bold text-danger">500</h1>
+  <p class="lead mb-4">Something went wrong on our end. Please try again or contact your Manager.</p>
+  <a href="{{ url_for('auth.login') }}" class="btn btn-rms">Back to Home</a>
+</div>
+{% endblock %}

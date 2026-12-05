@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Bilingual Menu Management | RMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold">Bilingual Menu CRUD (M06)</h1>
+  <a href="{{ url_for('manager.dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">1. Add Category</h2>
+        <form method="POST" action="{{ url_for('menu.create_category') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><input type="text" name="name_en" class="form-control" placeholder="Category (English)" required></div>
+          <div class="mb-2"><input type="text" name="name_bn" class="form-control" placeholder="বিভাগ (বাংলা)"></div>
+          <div class="mb-3"><input type="number" name="sort_order" class="form-control" value="1" placeholder="Sort Order"></div>
+          <button type="submit" class="btn btn-rms w-100">Add Category</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">2. Add Menu Item (INR ₹)</h2>
+        <form method="POST" action="{{ url_for('menu.create_item') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <select name="category_id" class="form-select" required>
+              {% for c in categories %}<option value="{{ c.id }}">{{ c.name_en }} / {{ c.name_bn }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><input type="text" name="name_en" class="form-control" placeholder="Item Name (EN)" required></div>
+            <div class="col-6"><input type="text" name="name_bn" class="form-control" placeholder="আইটেমের নাম (বাংলা)"></div>
+          </div>
+          <div class="mb-2"><input type="number" step="0.01" name="price_rupees" class="form-control" placeholder="Base Price in ₹ (e.g. 180)" required></div>
+          <div class="row g-2 mb-2">
+            <div class="col-7"><input type="text" name="variant_en" class="form-control" placeholder="Optional Variant (e.g. Full Plate)"></div>
+            <div class="col-5"><input type="number" step="0.01" name="variant_delta" class="form-control" placeholder="+₹ Delta"></div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-7"><input type="text" name="addon_en" class="form-control" placeholder="Optional Add-on (e.g. Extra Cheese)"></div>
+            <div class="col-5"><input type="number" step="0.01" name="addon_price" class="form-control" placeholder="+₹ Price"></div>
+          </div>
+          <button type="submit" class="btn btn-rms w-100">Save Menu Item</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Item (EN / বাংলা)</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td><strong>{{ i.name_en }}</strong> / {{ i.name_bn }}</td>
+          <td>{{ i.category.name_en }}</td>
+          <td class="fw-bold">₹{{ "%.2f"|format(i.price_paise / 100) }}</td>
+          <td><span class="badge {{ 'bg-success' if i.available else 'bg-danger' }}">{{ 'In Stock' if i.available else 'Sold Out' }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('menu.toggle_stock', item_id=i.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-dark">Toggle Stock</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

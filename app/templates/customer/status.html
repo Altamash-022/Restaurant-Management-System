@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Live Order Status — {{ table.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold">{{ table.name }} — Live Order Status</h1>
+  <a href="{{ url_for('customer.menu', token=table.qr_token) }}" class="btn btn-rms">Order More Items</a>
+</div>
+{% if order %}
+<div class="card border-0 shadow-sm p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="fw-bold">{{ order.order_number }}</span>
+    <span class="badge bg-primary text-uppercase">{{ order.status.replace('_', ' ') }}</span>
+  </div>
+  <ul class="list-group list-group-flush mb-3">
+    {% for i in order.items if i.status != 'voided' %}
+    <li class="list-group-item d-flex justify-content-between align-items-center px-0 gap-2">
+      <div>
+        <strong>{{ i.quantity }}x {{ i.item_name_bn if lang == 'bn' else i.item_name_en }}</strong>
+        <br><small class="text-muted">₹{{ "%.2f"|format((i.unit_price_paise * i.quantity) / 100) }}</small>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge {{ 'bg-success' if i.status in ('ready','served') else 'bg-warning text-dark' }} text-uppercase">{{ i.status }}</span>
+        {% if i.status == 'added' %}
+          <form method="POST" action="{{ url_for('customer.cancel_order_item', token=table.qr_token, item_id=i.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+          </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="border-top pt-2">
+    <div class="d-flex justify-content-between small"><span>Subtotal</span><span>₹{{ "%.2f"|format(order.subtotal_paise / 100) }}</span></div>
+    <div class="d-flex justify-content-between small"><span>GST</span><span>₹{{ "%.2f"|format(order.gst_paise / 100) }}</span></div>
+    <div class="d-flex justify-content-between fw-bold fs-5 mt-1"><span>Grand Total</span><span>₹{{ "%.2f"|format(order.total_paise / 100) }}</span></div>
+  </div>
+</div>
+{% else %}
+  <div class="alert alert-info">No active order for {{ table.name }} yet.</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>setTimeout(() => location.reload(), 8000);</script>
+{% endblock %}

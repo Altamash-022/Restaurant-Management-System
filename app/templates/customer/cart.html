@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — {{ table.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold">Your Cart ({{ table.name }})</h1>
+  <a href="{{ url_for('customer.menu', token=table.qr_token) }}" class="btn btn-outline-secondary">Add More</a>
+</div>
+<div class="card border-0 shadow-sm p-3">
+  {% if cart_items %}
+    <ul class="list-group list-group-flush mb-3">
+      {% for c in cart_items %}
+      <li class="list-group-item d-flex justify-content-between align-items-center px-0 gap-2">
+        <div>
+          <strong>{{ c.qty }}x {{ c.name_bn if lang == 'bn' else c.name_en }}</strong>
+          {% if c.variant_name %}<span class="badge bg-light text-dark">{{ c.variant_name }}</span>{% endif %}
+          {% if c.notes %}<br><small class="text-muted">Note: {{ c.notes }}</small>{% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold">₹{{ "%.2f"|format((c.unit_price_paise * c.qty) / 100) }}</span>
+          <form method="POST" action="{{ url_for('customer.remove_cart_item', token=table.qr_token, index=loop.index0) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove item">&times;</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+      <span>Estimated Subtotal</span>
+      <span>₹{{ "%.2f"|format(subtotal_paise / 100) }}</span>
+    </div>
+    <form method="POST" class="d-grid gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" name="action" value="submit" class="btn btn-rms btn-lg">Place Order to Table</button>
+      <button type="submit" name="action" value="clear" class="btn btn-outline-danger btn-sm">Clear Entire Cart</button>
+    </form>
+  {% else %}
+    <p class="text-muted text-center my-4">Your cart is currently empty.</p>
+  {% endif %}
+</div>
+{% endblock %}

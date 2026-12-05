@@ -1,0 +1,16 @@
+{
+  "app_name": "RMS — Restaurant Management System",
+  "login_title": "Staff Portal Login",
+  "email_label": "Registered Email",
+  "pin_label": "6-Digit Security PIN",
+  "login_btn": "Sign In",
+  "forgot_pin": "Forgot PIN?",
+  "logout": "Logout",
+  "locked_title": "Account Temporarily Locked",
+  "locked_msg": "Too many failed PIN attempts. Please wait 10 minutes before trying again.",
+  "forgot_title": "PIN Reset Policy",
+  "forgot_msg": "For security reasons, staff cannot self-reset PINs. Please ask your Manager or Admin to trigger a PIN reset—your new 6-digit PIN will be sent directly to your registered email.",
+  "back_to_login": "Back to Login",
+  "dashboard": "Dashboard",
+  "welcome": "Welcome"
+}
