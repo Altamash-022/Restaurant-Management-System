@@ -11,3 +11,4 @@ qrcode[pil]==8.0
 reportlab==4.2.5
 email-validator==2.2.0
 pytest==8.3.4
+gunicorn==23.0.0
