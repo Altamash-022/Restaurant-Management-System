@@ -1,4 +1,4 @@
-import base64
+﻿import base64
 import io
 import secrets
 from datetime import datetime, timezone
@@ -25,12 +25,15 @@ def index():
     tables = RestaurantTable.query.order_by(RestaurantTable.id).all()
     table_cards = []
     for tbl in tables:
-        guest_url = url_for("customer.welcome", token=tbl.qr_token, _external=True)
+        is_rotated = tbl.qr_token.startswith("REVOKED:")
+        raw_token = tbl.qr_token.split(":", 1)[1] if is_rotated else tbl.qr_token
+        guest_url = url_for("customer.welcome", token=raw_token, _external=True)
         table_cards.append({
             "table": tbl,
+            "is_rotated": is_rotated,
             "guest_url": guest_url,
             "qr_data_uri": build_qr_data_uri(guest_url),
-            "token_short": tbl.qr_token[:8].upper()
+            "token_short": raw_token[:8].upper()
         })
     return render_template("manager/tables.html", table_cards=table_cards)
 
@@ -56,13 +59,23 @@ def create_table():
 def rotate_qr(table_id):
     tbl = db.session.get(RestaurantTable, table_id)
     if tbl:
-        old_short = tbl.qr_token[:8].upper()
-        tbl.qr_token = secrets.token_urlsafe(24)
-        if hasattr(tbl, "updated_at"):
-            tbl.updated_at = datetime.now(timezone.utc)
-        db.session.commit()
-        log_audit(current_user.id, "ROTATE_TABLE_QR", "restaurant_tables", tbl.id, {"old_token": old_short})
-        flash(f"QR rotated for {tbl.name}. Old QR ({old_short}) is now INVALID; new QR ({tbl.qr_token[:8].upper()}) is active.", "warning")
+        is_rotated = tbl.qr_token.startswith("REVOKED:")
+        raw_token = tbl.qr_token.split(":", 1)[1] if is_rotated else tbl.qr_token
+        short_id = raw_token[:8].upper()
+        if not is_rotated:
+            tbl.qr_token = f"REVOKED:{raw_token}"
+            if hasattr(tbl, "updated_at"):
+                tbl.updated_at = datetime.now(timezone.utc)
+            db.session.commit()
+            log_audit(current_user.id, "ROTATE_TABLE_QR", "restaurant_tables", tbl.id, {"token": short_id, "status": "invalidated"})
+            flash(f"QR rotated for {tbl.name}. Token ({short_id}) is now INVALID (no new token generated).", "warning")
+        else:
+            tbl.qr_token = raw_token
+            if hasattr(tbl, "updated_at"):
+                tbl.updated_at = datetime.now(timezone.utc)
+            db.session.commit()
+            log_audit(current_user.id, "REOPEN_TABLE_QR", "restaurant_tables", tbl.id, {"token": short_id, "status": "active"})
+            flash(f"QR re-opened for {tbl.name}. Token ({short_id}) is now ACTIVE again.", "success")
     return redirect(url_for("tables.index"))
 
 @tables_bp.route("/<int:table_id>/delete", methods=["POST"])
@@ -71,6 +84,9 @@ def rotate_qr(table_id):
 def delete_table(table_id):
     tbl = db.session.get(RestaurantTable, table_id)
     if not tbl:
+        return redirect(url_for("tables.index"))
+    if not tbl.qr_token.startswith("REVOKED:"):
+        flash("Rotate (invalidate) the QR first before deleting this table.", "warning")
         return redirect(url_for("tables.index"))
     active_order = Order.query.filter(
         Order.table_id == tbl.id,
@@ -81,7 +97,7 @@ def delete_table(table_id):
         return redirect(url_for("tables.index"))
     past_orders = Order.query.filter_by(table_id=tbl.id).count()
     if past_orders > 0:
-        flash(f"Cannot delete {tbl.name} because it has {past_orders} historical paid bills. Rotate its QR instead.", "warning")
+        flash(f"Cannot delete {tbl.name} because it has {past_orders} historical paid bills.", "warning")
         return redirect(url_for("tables.index"))
     name = tbl.name
     db.session.delete(tbl)

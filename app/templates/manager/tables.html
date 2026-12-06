@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Tables & QR Codes | RMS{% endblock %}
 {% block content %}
 <h1 class="h3 fw-bold mb-4">Tables & Signed QR Codes (M06–M07)</h1>
@@ -16,24 +16,56 @@
     <div class="card border-0 shadow-sm text-center p-3 h-100">
       <div class="d-flex justify-content-between align-items-center mb-1">
         <h2 class="h5 fw-bold mb-0">{{ card.table.name }}</h2>
+        {% if card.is_rotated %}
+        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">INVALID / ROTATED</span>
+        {% else %}
         <span class="badge bg-success-subtle text-success border border-success-subtle">ACTIVE QR</span>
+        {% endif %}
       </div>
       <div class="small text-muted mb-2">{{ card.table.seats }} Seats &bull; Status: <strong>{{ card.table.status }}</strong></div>
-      <img src="{{ card.qr_data_uri }}" alt="QR {{ card.table.name }}" class="img-fluid mx-auto mb-2" style="max-width: 170px;">
+
+      <div class="position-relative d-inline-block mx-auto mb-2" style="max-width: 170px;">
+        <img src="{{ card.qr_data_uri }}" alt="QR {{ card.table.name }}" class="img-fluid" style="max-width: 170px; {% if card.is_rotated %}opacity: 0.45;{% endif %}">
+        {% if card.is_rotated %}
+        <svg viewBox="0 0 100 100" class="position-absolute top-0 start-0 w-100 h-100" style="pointer-events: none;">
+          <line x1="12" y1="12" x2="88" y2="88" stroke="#dc3545" stroke-width="10" stroke-linecap="round"/>
+          <line x1="88" y1="12" x2="12" y2="88" stroke="#dc3545" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        {% endif %}
+      </div>
+
       <div class="bg-light border rounded py-1 px-2 mb-2 small">
         <span class="text-muted">Token ID:</span> <code class="fw-bold text-dark">{{ card.token_short }}</code>
-        <div class="text-muted" style="font-size: 0.72rem;">Rotating invalidates prior QRs immediately</div>
+        <div class="text-muted" style="font-size: 0.72rem;">
+          {% if card.is_rotated %}
+          QR invalidated; click Open QR to restore
+          {% else %}
+          Rotating invalidates QR without changing token
+          {% endif %}
+        </div>
       </div>
-      <a href="{{ card.guest_url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-2">Test Customer QR</a>
+
+      {% if card.is_rotated %}
+      <a href="{{ card.guest_url }}" target="_blank" class="btn btn-sm btn-outline-secondary mb-2">Test Invalid QR</a>
+      {% else %}
+      <a href="{{ card.guest_url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-2">Open QR</a>
+      {% endif %}
+
       <div class="d-flex gap-1">
         <form method="POST" action="{{ url_for('tables.rotate_qr', table_id=card.table.id) }}" class="flex-grow-1">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if card.is_rotated %}
+          <button type="submit" class="btn btn-sm btn-outline-success w-100">Open QR</button>
+          {% else %}
           <button type="submit" class="btn btn-sm btn-outline-warning w-100">Rotate QR</button>
+          {% endif %}
         </form>
+        {% if card.is_rotated %}
         <form method="POST" action="{{ url_for('tables.delete_table', table_id=card.table.id) }}" onsubmit="return confirm('Delete {{ card.table.name }} and its QR code?');">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Table">&times;</button>
+          <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Rotated QR">&times;</button>
         </form>
+        {% endif %}
       </div>
     </div>
   </div>

@@ -7,6 +7,9 @@ from app.utils.security import log_audit
 customer_bp = Blueprint("customer", __name__)
 
 def get_valid_table(token: str) -> RestaurantTable:
+    if not token or token.startswith("REVOKED:"):
+        from flask import make_response
+        abort(make_response(render_template("errors/invalid_qr.html"), 404))
     tbl = RestaurantTable.query.filter_by(qr_token=token).first()
     if not tbl:
         from flask import make_response
