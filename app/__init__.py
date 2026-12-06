@@ -72,6 +72,25 @@ def create_app(test_config=None):
     app.register_blueprint(reports_bp)
     app.register_blueprint(public_bp)
 
+    @app.route("/api/live-state")
+    def live_state():
+        from sqlalchemy import func
+        o_count, o_max = db.session.query(func.count(models.Order.id), func.max(models.Order.id)).first()
+        o_statuses = ",".join(
+            f"{s}:{c}" for s, c in db.session.query(models.Order.status, func.count(models.Order.id))
+            .group_by(models.Order.status).order_by(models.Order.status).all()
+        )
+        i_statuses = ",".join(
+            f"{s}:{c}" for s, c in db.session.query(models.OrderItem.status, func.count(models.OrderItem.id))
+            .group_by(models.OrderItem.status).order_by(models.OrderItem.status).all()
+        )
+        t_statuses = ",".join(
+            f"{s}:{c}" for s, c in db.session.query(models.RestaurantTable.status, func.count(models.RestaurantTable.id))
+            .group_by(models.RestaurantTable.status).order_by(models.RestaurantTable.status).all()
+        )
+        sig = f"{o_count}|{o_max}|{o_statuses}|{i_statuses}|{t_statuses}"
+        return {"sig": sig}
+
     @app.route("/")
     def root():
         return redirect(url_for("auth.login"))

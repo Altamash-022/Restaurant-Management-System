@@ -147,6 +147,54 @@
       document.getElementById('rmsCookieBanner').classList.add('d-none');
     }
   </script>
+  <script>
+    (function() {
+      const p = window.location.pathname;
+      const isLivePage = (
+        p.startsWith('/kitchen') ||
+        p.startsWith('/waiter') ||
+        p.startsWith('/cashier') ||
+        p.startsWith('/cleaner') ||
+        (p.startsWith('/t/') && p.includes('/status'))
+      );
+      if (!isLivePage) return;
+
+      let lastSig = null;
+
+      // Broadcast immediate change across open tabs when any status form is submitted
+      document.addEventListener('submit', function() {
+        try { localStorage.setItem('rms_state_ping', String(Date.now())); } catch (e) {}
+      });
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'rms_state_ping') {
+          setTimeout(() => window.location.reload(), 400);
+        }
+      });
+
+      async function checkLiveState() {
+        if (document.hidden) return;
+        // Skip reload while user is typing in an input or has an open modal
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        if (document.querySelector('.modal.show')) return;
+
+        try {
+          const res = await fetch('/api/live-state', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (lastSig === null) {
+            lastSig = data.sig;
+          } else if (data.sig !== lastSig) {
+            window.location.reload();
+          }
+        } catch (err) {}
+      }
+
+      checkLiveState();
+      setInterval(checkLiveState, 15000);
+    })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
