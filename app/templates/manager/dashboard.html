@@ -53,6 +53,9 @@
             {% else %}<span class="badge bg-danger">Dismissed</span>{% endif %}
           </td>
           <td class="d-flex flex-wrap gap-1">
+            {% if s.role == 'admin' and current_user.role != 'admin' %}
+            <span class="badge bg-light text-muted border">Protected (Admin)</span>
+            {% else %}
             <form method="POST" action="{{ url_for('manager.reset_staff_pin', staff_id=s.id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-outline-primary">Reset PIN</button>
@@ -69,6 +72,7 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-danger">Delete</button>
             </form>
+            {% endif %}
             {% endif %}
             {% endif %}
           </td>
