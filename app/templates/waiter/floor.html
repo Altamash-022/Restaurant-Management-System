@@ -1,12 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Waiter Floor Map | RMS{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="h3 fw-bold mb-0">Floor Map (W01)</h1>
-  <a href="{{ url_for('waiter.qr_inbox') }}" class="btn {{ 'btn-danger' if pending_qr_count > 0 else 'btn-outline-dark' }}">
-    QR Inbox ({{ pending_qr_count }})
-  </a>
-</div>
+
 <div class="row g-3">
   {% for tbl in tables %}
   {% set ord = active_orders.get(tbl.id) %}

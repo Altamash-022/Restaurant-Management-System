@@ -1,14 +1,6 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Manager Dashboard | RMS{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-  <h1 class="h3 fw-bold mb-0">Manager Operations & Staff</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <a href="{{ url_for('menu.index') }}" class="btn btn-outline-dark">Menu & Variants</a>
-    <a href="{{ url_for('tables.index') }}" class="btn btn-outline-dark">Tables & QR</a>
-    <a href="{{ url_for('manager.audit_logs') }}" class="btn btn-outline-secondary">Audit Log</a>
-  </div>
-</div>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Active Orders</div><div class="h3 fw-bold mb-0">{{ active_orders }}</div></div></div>
@@ -17,7 +9,7 @@
 </div>
 
 <div class="card border-0 shadow-sm p-4 mb-4">
-  <h2 class="h5 fw-bold mb-3">Onboard New Staff Member (M01)</h2>
+  <h2 class="h5 fw-bold mb-3">Onboard New Staff Member</h2>
   <form method="POST" action="{{ url_for('manager.create_staff') }}" class="row g-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="col-12 col-md-4"><input type="text" name="full_name" class="form-control" placeholder="Full Name" required></div>

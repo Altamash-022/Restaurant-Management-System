@@ -1,4 +1,4 @@
-from datetime import date
+﻿from datetime import date
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app.extensions import db
@@ -41,6 +41,18 @@ def complete_task(task_id):
         db.session.commit()
         log_audit(current_user.id, "COMPLETE_HYGIENE_TASK", "cleaning_tasks", task_id)
         flash("Hygiene task logged!", "success")
+    return redirect(url_for("cleaner.dashboard"))
+
+@cleaner_bp.route("/tasks/<int:task_id>/delete", methods=["POST"])
+@login_required
+@role_required("cleaner", "manager", "admin")
+def delete_task(task_id):
+    task = db.session.get(CleaningTask, task_id)
+    if task:
+        task.active = False
+        db.session.commit()
+        log_audit(current_user.id, "DELETE_HYGIENE_TASK", "cleaning_tasks", task_id, {"title": task.title})
+        flash(f"Deleted hygiene task: {task.title}", "info")
     return redirect(url_for("cleaner.dashboard"))
 
 @cleaner_bp.route("/table/<int:table_id>/sanitized", methods=["POST"])

@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Sales & Revenue Reports | RMS{% endblock %}
 {% block content %}
-<h1 class="h3 fw-bold mb-4">Sales & Revenue Reports (M10)</h1>
+<h1 class="h3 fw-bold mb-4">Sales & Revenue Reports</h1>
 <div class="row g-3 mb-4">
   <div class="col-12 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Total Settled Revenue</div><div class="h3 fw-bold text-success mb-0">₹{{ "%.2f"|format(total_revenue_paise / 100) }}</div></div></div>
   <div class="col-6 col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Cash Collected</div><div class="h3 fw-bold mb-0">₹{{ "%.2f"|format(cash_paise / 100) }}</div></div></div>

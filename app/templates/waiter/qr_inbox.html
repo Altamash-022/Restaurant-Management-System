@@ -1,10 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}QR Order Inbox | RMS{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 fw-bold">QR Inbox — Awaiting Confirmation (W04)</h1>
-  <a href="{{ url_for('waiter.dashboard') }}" class="btn btn-outline-secondary">Floor Map</a>
-</div>
+
 {% for o in pending_orders %}
 <div class="card border-0 shadow-sm mb-3 p-3">
   <div class="d-flex justify-content-between align-items-center mb-2">

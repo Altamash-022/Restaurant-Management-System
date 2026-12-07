@@ -1,7 +1,7 @@
 ﻿{% extends "base.html" %}
 {% block title %}Tables & QR Codes | RMS{% endblock %}
 {% block content %}
-<h1 class="h3 fw-bold mb-4">Tables & Signed QR Codes (M06–M07)</h1>
+<h1 class="h3 fw-bold mb-4">Tables & Signed QR Codes</h1>
 <div class="card border-0 shadow-sm p-3 mb-4">
   <form method="POST" action="{{ url_for('tables.create_table') }}" class="row g-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
